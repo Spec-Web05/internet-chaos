@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+&#x20;   <meta charset="UTF-8">
+&#x20;   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+&#x20;   <meta name="theme-color" content="#09090d">
+&#x20;   <title>Internet Chaos — The Internet Wasn't Ready</title>
+&#x20;   <meta name="description" content="Your daily dose of internet madness. Play ridiculous games, take unhinged quizzes and let the internet judge you.">
+&#x20;   <link rel="stylesheet" href="style.css">
+&#x20;   <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+&#x20;   <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+&#x20;   <link href="[https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap)" rel="stylesheet">
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav class="navbar">
+&#x20;   <a href="#" class="logo">INTERNET<span>CHAOS.</span></a>
+
+```
+<div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#games">Explore</a>
+    <a href="#daily">Daily Chaos</a>
+</div>
+
+<a href="#games" class="nav-button">ENTER THE CHAOS ↗</a>
+<button class="menu-toggle" id="menuToggle">☰</button>
+```
+
+</nav>
+
+<header class="hero" id="home">
+&#x20;   <div class="hero-glow"></div>
+
+```
+<div class="hero-content">
+    <div class="eyebrow">
+        <span class="live-dot"></span>
+        THE INTERNET'S MOST UNHINGED CORNER
+    </div>
+
+    <h1>WELCOME TO<br>THE <span class="gradient-text">CHAOS.</span></h1>
+
+    <p>
+        Life is already complicated. You might as well have some fun.
+        Play ridiculous games, question your existence and let the internet judge you.
+    </p>
+
+    <div class="hero-actions">
+        <a href="#games" class="primary-button">ENTER THE CHAOS <span>↗</span></a>
+        <a href="#about" class="secondary-button">WHAT IS THIS PLACE?</a>
+    </div>
+
+    <div class="hero-stats">
+        <div><strong>05</strong><span>EXPERIENCES</span></div>
+        <div><strong>∞</strong><span>BAD DECISIONS</span></div>
+        <div><strong>100%</strong><span>FREE FUN</span></div>
+    </div>
+</div>
+
+<div class="hero-decoration">
+    <div class="orbit orbit-one"></div>
+    <div class="orbit orbit-two"></div>
+    <div class="chaos-symbol">✳</div>
+    <div class="floating-tag tag-one">NO CONTEXT NEEDED</div>
+    <div class="floating-tag tag-two">PROCEED WITH CAUTION ⚠</div>
+</div>
+```
+
+</header>
+
+<section class="games-section" id="games">
+&#x20;   <div class="section-heading">
+&#x20;       <div>
+&#x20;           <span class="section-label">YOUR NEXT BAD DECISION</span>
+&#x20;           <h2>CHOOSE YOUR <span class="gradient-text">CHAOS.</span></h2>
+&#x20;       </div>
+&#x20;       <p>Five ways to waste your time productively.</p>
+&#x20;   </div>
+
+```
+<div class="games-grid">
+
+    <article class="game-card card-purple" data-game="problem">
+        <div class="card-top">
+            <span class="game-icon">🔥</span>
+            <span class="game-number">01 / QUIZ</span>
+        </div>
+        <div>
+            <span class="card-category">JUDGEMENT DAY</span>
+            <h3>Am I The Problem?</h3>
+            <p>Tell us what happened. We'll tell you whether you're the villain in somebody's story.</p>
+        </div>
+        <button class="card-button">GET JUDGED ↗</button>
+    </article>
+
+    <article class="game-card card-green" data-game="cooked">
+        <div class="card-top">
+            <span class="game-icon">💀</span>
+            <span class="game-number">02 / TEST</span>
+        </div>
+        <div>
+            <span class="card-category">LIFE STATUS CHECK</span>
+            <h3>How Cooked Am I?</h3>
+            <p>Let's assess the damage. Your current life situation might be beyond repair.</p>
+        </div>
+        <button class="card-button">CHECK DAMAGE ↗</button>
+    </article>
+
+    <article class="game-card card-pink" data-game="delulu">
+        <div class="card-top">
+            <span class="game-icon">🎓</span>
+            <span class="game-number">03 / UNIVERSITY</span>
+        </div>
+        <div>
+            <span class="card-category">HIGHER EDUCATION IN DELUSION</span>
+            <h3>Delulu University</h3>
+            <p>Get tested on your delusions. Graduate with qualifications nobody asked for.</p>
+        </div>
+        <button class="card-button">TAKE EXAM ↗</button>
+    </article>
+
+    <article class="game-card card-orange" data-game="court">
+        <div class="card-top">
+            <span class="game-icon">⚖️</span>
+            <span class="game-number">04 / COMMUNITY</span>
+        </div>
+        <div>
+            <span class="card-category">THE PEOPLE'S COURT</span>
+            <h3>Unpopular Opinion Court</h3>
+            <p>Got an opinion that'll start a fight? Put it before the internet jury.</p>
+        </div>
+        <button class="card-button">ENTER COURT ↗</button>
+    </article>
+
+    <article class="game-card card-blue">
+        <div class="card-top">
+            <span class="game-icon">🎮</span>
+            <span class="game-number">05 / MULTIPLAYER</span>
+        </div>
+        <div>
+            <span class="card-category">TRUST NOBODY</span>
+            <h3>The Impostor</h3>
+            <p>One person doesn't belong. Can your friends figure out who is pretending?</p>
+        </div>
+        <button class="card-button" onclick="showImpostor()">PLAY GAME ↗</button>
+    </article>
+
+</div>
+```
+
+</section>
+
+<section class="daily-section" id="daily">
+&#x20;   <div class="daily-content">
+&#x20;       <span class="section-label">YOUR DAILY DOSE OF NONSENSE</span>
+&#x20;       <h2>THE DAILY <span class="gradient-text">CHAOS.</span></h2>
+&#x20;       <p>A new ridiculous question to challenge your brain every day.</p>
+
+```
+    <div class="daily-box">
+        <span>⚡ TODAY'S CHALLENGE</span>
+        <h3 id="dailyQuestion">Would you rather have your search history displayed publicly or have your thoughts read aloud for 24 hours?</h3>
+        <div class="daily-options">
+            <button onclick="answerDaily('search')">SEARCH HISTORY 💀</button>
+            <button onclick="answerDaily('thoughts')">READ MY MIND 😭</button>
+        </div>
+        <p id="dailyResult" class="daily-result"></p>
+    </div>
+</div>
+```
+
+</section>
+
+<section class="about-section" id="about">     <div class="about-symbol">✳</div>     <span class="section-label">A DISCLAIMER OF SORTS</span>     <h2>WE TAKE <span class="gradient-text">NOTHING</span><br>TOO SERIOUSLY.</h2>     <p>         Internet Chaos is a playground for curious minds, professional overthinkers,         competitive friends and people who simply have too much free time.     </p>     <a href="#games" class="primary-button">FIND YOUR CHAOS ↗</a> </section>
+
+<footer>     <a href="#" class="logo">INTERNET<span>CHAOS.</span></a>     <p>Made for the chronically online. © 2026 Internet Chaos.</p>     <a href="#home">BACK TO TOP ↑</a> </footer>
+
+<div class="modal" id="gameModal">
+&#x20;   <div class="modal-content">
+&#x20;       <button class="modal-close" onclick="closeModal()">✕</button>
+&#x20;       <div id="modalBody"></div>
+&#x20;   </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
