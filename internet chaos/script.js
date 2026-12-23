@@ -1160,7 +1160,8 @@ async function showCourt() {
         <span class="section-label">THE PEOPLE'S COURT</span>
 
         <h2>Unpopular Opinion Court ⚖️</h2>
-
+        
+        <div id="courtSubmissionForm">
         <p>Present your controversial opinion. The internet jury is waiting.</p>
 
         <textarea id="opinionInput" maxlength="300"
@@ -1172,14 +1173,24 @@ async function showCourt() {
         </button>
 
         <div id="courtResult"></div>
+        </div>
+
+        <div id="courtToastHost" class="court-toast-host" aria-live="polite"></div>
 
         <div id="publicOpinions" style="margin-top:30px;">
-            <h3>🌍 THE PUBLIC JURY</h3>
-            <p>Loading opinions...</p>
-        </div>
+    <h3>🌍 THE PUBLIC JURY</h3>
+
+    <div id="courtOpinionResults">
+        <p>Loading opinions...</p>
+    </div>
+</div>
+
+
+</div>
     `;
 
     await loadPublicOpinions();
+    startCourtActivityPolling();
 
     // START LIVE JURY UPDATES
 if (courtRefreshTimer) {
@@ -1187,29 +1198,87 @@ if (courtRefreshTimer) {
 }
 
 courtRefreshTimer = setInterval(() => {
-    loadPublicOpinions();
+    if (!document.querySelector(".court-opinion-details")) {
+        loadPublicOpinions();
+    }
 }, 15000);
 }
 
+let courtSearchTerm = "";
+
+let courtSearchTimer = null;
+
+// COURT OPINION PAGINATION
+
+let courtOpinionsOffset = 0;
+let courtOpinionsLimit = 15;
+let courtHasMoreOpinions = true;
+let courtIsLoadingMore = false;
+let courtDisplayedOpinions = [];
+
+function searchCourtOpinions() {
+    const input = document.getElementById("courtSearchInput");
+
+    if (!input) return;
+
+    courtSearchTerm = input.value.trim();
+    courtDisplayedOpinions = [];
+    courtHasMoreOpinions = true;
+    
+
+    clearTimeout(courtSearchTimer);
+
+    courtSearchTimer = setTimeout(() => {
+        loadPublicOpinions();
+    }, 350);
+}
+
+async function loadMoreCourtOpinions() {
+    if (courtIsLoadingMore || !courtHasMoreOpinions) return;
+
+    courtIsLoadingMore = true;
+
+    try {
+        await loadPublicOpinions(true);
+    } finally {
+        courtIsLoadingMore = false;
+    }
+}
 
 // LOAD PUBLIC OPINIONS
 
-async function loadPublicOpinions() {
-    const container = document.getElementById("publicOpinions");
+async function loadPublicOpinions(loadMore = false) {
+   const container = document.getElementById("courtOpinionResults");
     if (!container) return;
 
     try {
-        const response = await fetch(
-            `${OPINIONS_ENDPOINT}?select=id,text,verdict,agree_count,disagree_count,created_at&order=created_at.desc&limit=30`,
-            {
-                method: "GET",
-                headers: supabaseHeaders()
-            }
-        );
+       const response = await fetch(
+       `${OPINIONS_ENDPOINT}?select=id,text,verdict,agree_count,disagree_count,created_at&text=ilike.*${encodeURIComponent(courtSearchTerm)}*&order=created_at.desc&limit=${loadMore ? courtOpinionsLimit : Math.max(courtOpinionsLimit, courtDisplayedOpinions.length)}&offset=${loadMore ? courtDisplayedOpinions.length : 0}`,    {
+        method: "GET",
+        headers: supabaseHeaders()
+    }
+);
 
         if (!response.ok) throw new Error(await response.text());
 
-        const opinions = await response.json();
+        let opinions = await response.json();
+
+// Store opinions without losing previously loaded batches
+if (loadMore) {
+    courtDisplayedOpinions.push(...opinions);
+} else {
+    courtDisplayedOpinions = opinions;
+}
+
+// Check whether another batch may be available
+courtHasMoreOpinions = opinions.length === (
+    loadMore
+        ? courtOpinionsLimit
+        : Math.max(courtOpinionsLimit, courtDisplayedOpinions.length)
+);
+
+// Display all currently loaded opinions
+opinions = [...courtDisplayedOpinions];
 
         // LOAD PLATFORM-WIDE STATISTICS
 let courtStats = {
@@ -1238,70 +1307,16 @@ try {
     console.error("Statistics loading error:", error);
 }
 
-// LOAD LIVE COURT ACTIVITY
 
-async function loadCourtActivity() {
-    const container = document.getElementById("courtActivity");
-    if (!container) return;
-
-    try {
-        const response = await fetch(
-            `${SUPABASE_URL}/rest/v1/court_activity?select=id,activity_type,opinion_text,created_at&order=created_at.desc&limit=10`,
-            {
-                method: "GET",
-                headers: supabaseHeaders()
-            }
-        );
-
-        if (!response.ok) throw new Error(await response.text());
-
-        const activities = await response.json();
-
-        const activityMessages = {
-            new_opinion: "⚖️ A new opinion was submitted!",
-            agree: "🟢 Someone agreed with an opinion!",
-            disagree: "🔴 Someone disagreed with an opinion!"
-        };
-
-        container.innerHTML = `
-            <h3>⚡ LIVE ACTIVITY</h3>
-
-            ${activities.length ? activities.map(activity => `
-                <div style="padding:12px 0;border-bottom:1px solid #ffffff15;">
-                    <p>${activityMessages[activity.activity_type] || "⚡ Community activity"}</p>
-
-                    <small style="color:#aaa;">
-                        "${escapeHTML(activity.opinion_text || "")}"
-                    </small>
-
-                    <br>
-
-                    <small style="color:#777;">
-                        ${new Date(activity.created_at).toLocaleString()}
-                    </small>
-                </div>
-            `).join("") : `
-                <p style="color:#aaa;">No activity yet. Start the chaos!</p>
-            `}
-        `;
-
-    } catch (error) {
-        console.error("Activity feed error:", error);
-        container.innerHTML = `
-            <h3>⚡ LIVE ACTIVITY</h3>
-            <p>Couldn't load activity right now.</p>
-        `;
-    }
-    await loadCourtActivity();
-}
-
-        // SORT PUBLIC OPINIONS
+       // SORT PUBLIC OPINIONS
 
 if (courtSortMode === "trending") {
-    opinions.sort((a, b) =>
-        (Number(b.agree_count) + Number(b.disagree_count)) -
-        (Number(a.agree_count) + Number(a.disagree_count))
-    );
+    opinions.sort((a, b) => {
+        const votesA = Number(a.agree_count) + Number(a.disagree_count);
+        const votesB = Number(b.agree_count) + Number(b.disagree_count);
+
+        return votesB - votesA;
+    });
 }
 
 else if (courtSortMode === "controversial") {
@@ -1316,22 +1331,49 @@ else if (courtSortMode === "controversial") {
     });
 }
 
-// NEWEST is already the default database order.
+// NEWEST remains the default database order.
 
-        if (!opinions.length) {
-            container.innerHTML = `
-                <h3>🌍 THE PUBLIC JURY</h3>
-                <p>No opinions yet. Be the first to start the chaos!</p>
-            `;
-            return;
-        }
+      if (!opinions.length) {
+    container.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin:12px 0;">
+            <span class="live-jury-dot"></span>
+            <span style="color:#aaa;font-size:12px;">• Updates every 15 seconds</span>
+        </div>
+
+        <div class="court-stats">
+            <div class="result-box">
+                <small>PUBLIC OPINIONS</small>
+                <h2>${courtStats.total_opinions}</h2>
+            </div>
+
+            <div class="result-box">
+                <small>TOTAL VOTES</small>
+                <h2>${courtStats.total_votes}</h2>
+            </div>
+        </div>
+
+        <div class="court-search-box">
+            <input type="search"
+                id="courtSearchInput"
+                placeholder="Search public opinions..."
+                value="${escapeHTML(courtSearchTerm)}"
+                onkeydown="if(event.key === 'Enter') searchCourtOpinions()">
+
+            <button type="button" onclick="searchCourtOpinions()">
+                🔍
+            </button>
+        </div>
+
+        <p>No matching opinions found. Try another search! 🔎</p>
+    `;
+    return;
+}  
 
         container.innerHTML = `
-            <h3>🌍 THE PUBLIC JURY</h3>
+            
 
 <div style="display:flex;align-items:center;gap:8px;margin:12px 0;">
     <span class="live-jury-dot" style="display:inline-block;height:9px;width:9px;background:#39ff88;border-radius:50%;"></span>
-    <span style="color:#39ff88;font-size:12px;font-weight:bold;">LIVE JURY</span>
     <span style="color:#aaa;font-size:12px;">• Updates every 15 seconds</span>
 </div>
 
@@ -1349,10 +1391,20 @@ else if (courtSortMode === "controversial") {
 
 </div>
 
-<!-- LIVE ACTIVITY FEED -->
-<div id="courtActivity" class="result-box" style="margin:25px 0;">
-    <h3>⚡ LIVE ACTIVITY</h3>
-    <p style="color:#aaa;">Loading community activity...</p>
+<div class="court-search-box">
+    <input
+        type="search"
+        id="courtSearchInput"
+        placeholder="Search public opinions..."
+        value="${escapeHTML(courtSearchTerm)}"
+        onkeydown="if(event.key === 'Enter') searchCourtOpinions()"
+    >
+
+    <button type="button"
+        onclick="searchCourtOpinions()"
+        aria-label="Search opinions">
+        🔍
+    </button>
 </div>
 
 <div class="court-sort-controls">
@@ -1372,6 +1424,12 @@ else if (courtSortMode === "controversial") {
         💀 MOST CONTROVERSIAL
     </button>
 
+</div>
+
+     <div class="court-my-opinions-wrapper">
+    <button class="court-my-opinions-btn" onclick="showMyOpinions()">
+        👤 MY OPINIONS
+    </button>
 </div>
 
             ${opinions.map(opinion => {
@@ -1396,14 +1454,20 @@ else if (courtSortMode === "controversial") {
                 }
 
                 return `
-                    <div class="result-box" style="margin-top:20px;">
-                        <h3>${verdict}</h3>
+                <div class="result-box court-opinion-card"
+                      onclick="showOpinionDetails(${opinion.id})"
+                      style="cursor:pointer;">
+                <h3>${verdict}</h3>
 
                         <p>"${escapeHTML(opinion.text)}"</p>
 
                         <small style="color:#aaa;">
                             ${new Date(opinion.created_at).toLocaleDateString()}
                         </small>
+
+                        <small style="display:block; margin-top:10px; color:#b6ff42; font-size:10px; letter-spacing:1px; font-weight:800;">
+                           ↗ CLICK TO VIEW DETAILS
+                         </small>
 
                         <div style="margin-top:20px;">
                             <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;">
@@ -1431,24 +1495,32 @@ else if (courtSortMode === "controversial") {
 
                        <div class="court-vote-actions">
     <button class="court-vote-btn court-agree"
-        onclick="voteOnOpinion(${opinion.id}, 'agree')">
+    onclick="event.stopPropagation(); voteOnOpinion(${opinion.id}, 'agree')"
         <span>👍</span>
         <span>AGREE</span>
         <strong>${agree}</strong>
     </button>
 
     <button class="court-vote-btn court-disagree"
-        onclick="voteOnOpinion(${opinion.id}, 'disagree')">
+        onclick="event.stopPropagation(); voteOnOpinion(${opinion.id}, 'disagree')"
         <span>👎</span>
         <span>DISAGREE</span>
         <strong>${disagree}</strong>
     </button>
 </div>
+</div>
                 `;
             }).join("")}
+
+            ${courtHasMoreOpinions ? `
+    <button class="court-load-more-btn"
+        onclick="loadMoreCourtOpinions()"
+        ${courtIsLoadingMore ? "disabled" : ""}>
+        ${courtIsLoadingMore ? "LOADING..." : "LOAD MORE OPINIONS ↓"}
+    </button>
+` : ""}
         `;
 
-        await loadCourtActivity();
 
     } catch (error) {
         console.error("Court loading error:", error);
@@ -1462,11 +1534,115 @@ else if (courtSortMode === "controversial") {
 
 // CHANGE COURT SORTING
 
+
 function setCourtSortMode(mode) {
     courtSortMode = mode;
+
+    courtDisplayedOpinions = [];
+    courtHasMoreOpinions = true;
+
     loadPublicOpinions();
 }
 
+let opinionDetailsTimer = null;
+
+// OPINION DETAILS VIEW
+
+function showOpinionDetails(opinionId) {
+    const submissionForm = document.getElementById("courtSubmissionForm");
+if (submissionForm) submissionForm.style.display = "none";
+    const container = document.getElementById("courtOpinionResults");
+    if (!container) return;
+
+    const opinion = courtDisplayedOpinions.find(
+        item => String(item.id) === String(opinionId)
+    );
+
+    if (!opinion) {
+        console.error("Opinion not found:", opinionId);
+        return;
+    }
+
+    const agree = Number(opinion.agree_count) || 0;
+    const disagree = Number(opinion.disagree_count) || 0;
+    const total = agree + disagree;
+
+    const agreePercent = total
+        ? Math.round((agree / total) * 100)
+        : 0;
+
+    const disagreePercent = total
+        ? 100 - agreePercent
+        : 0;
+
+    let verdict = "NO VERDICT YET ⚖️";
+
+    if (total > 0) {
+        if (agree > disagree) {
+            verdict = "THE PEOPLE AGREE 🟢";
+        } else if (disagree > agree) {
+            verdict = "THE PEOPLE DISAGREE 🔴";
+        } else {
+            verdict = "THE JURY IS DIVIDED ⚖️";
+        }
+    }
+
+    const date = opinion.created_at
+        ? new Date(opinion.created_at).toLocaleDateString()
+        : "Unknown date";
+
+    container.innerHTML = `
+        <div class="result-box court-opinion-details">
+
+            <h3>⚖️ OPINION UNDER REVIEW</h3>
+
+            <h2>${escapeHTML(opinion.text)}</h2>
+
+            <p style="color:#aaa;">
+                Submitted: ${escapeHTML(date)}
+            </p>
+
+            <hr style="border-color:#ffffff20;margin:20px 0;">
+
+            <h3>${verdict}</h3>
+
+            <h2 style="font-size:32px;color:#b6ff42;">
+                ${total}
+            </h2>
+
+            <p style="color:#aaa;">TOTAL VOTES</p>
+
+            <div style="margin-top:25px;text-align:left;">
+
+                <div style="display:flex;justify-content:space-between;">
+                    <strong>🟢 AGREE</strong>
+                    <strong>${agreePercent}% (${agree})</strong>
+                </div>
+
+                <div style="height:12px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:10px 0 20px;">
+                    <div style="height:100%;width:${agreePercent}%;background:#39ff88;"></div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;">
+                    <strong>🔴 DISAGREE</strong>
+                    <strong>${disagreePercent}% (${disagree})</strong>
+                </div>
+
+                <div style="height:12px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:10px 0;">
+                    <div style="height:100%;width:${disagreePercent}%;background:#ff4567;"></div>
+                </div>
+
+            </div>
+
+            <button class="modal-action"
+                onclick="document.getElementById('courtSubmissionForm').style.display='block'; loadPublicOpinions()"
+                style="margin-top:25px;">
+                ← BACK TO PUBLIC JURY
+            </button>
+
+        </div>
+    `;
+}
 
 // CAST A VOTE
 
@@ -1525,10 +1701,11 @@ async function submitOpinion() {
             headers: supabaseHeaders({
                 Prefer: "return=minimal"
             }),
-            body: JSON.stringify({
-                text: opinion,
-                verdict: "AWAITING THE JURY ⚖️"
-            })
+           body: JSON.stringify({
+    text: opinion,
+    verdict: "AWAITING THE JURY ⚖️",
+    author_id: getVoterId()
+})
         });
 
         if (!response.ok) throw new Error(await response.text());
@@ -1559,6 +1736,213 @@ async function submitOpinion() {
             </div>
         `;
     }
+}
+
+// SHOW MY OPINIONS
+
+async function showMyOpinions() {
+    const container = document.getElementById("courtOpinionResults");
+    if (!container) return;
+
+    container.innerHTML = `
+        <h3>👤 MY OPINIONS</h3>
+        <p>Loading your submissions...</p>
+    `;
+
+    try {
+        const response = await fetch(
+            `${OPINIONS_ENDPOINT}?select=id,text,verdict,agree_count,disagree_count,created_at&author_id=eq.${encodeURIComponent(getVoterId())}&order=created_at.desc`,
+            {
+                method: "GET",
+                headers: supabaseHeaders()
+            }
+        );
+
+        if (!response.ok) throw new Error(await response.text());
+
+        const opinions = await response.json();
+
+        if (!opinions.length) {
+            container.innerHTML = `
+                <h3>👤 MY OPINIONS</h3>
+                <p>You haven't submitted any opinions yet. 😂</p>
+                <button class="modal-action" onclick="loadPublicOpinions()">
+                    BACK TO PUBLIC JURY ↗
+                </button>
+            `;
+            return;
+        }
+
+        container.innerHTML = `
+            <h3>👤 MY OPINIONS (${opinions.length})</h3>
+
+            ${opinions.map(opinion => `
+                <div class="result-box court-opinion-card">
+                    <p>${escapeHTML(opinion.text)}</p>
+
+                    <p>
+                        👍 ${Number(opinion.agree_count) || 0}
+                        &nbsp; | &nbsp;
+                        👎 ${Number(opinion.disagree_count) || 0}
+                    </p>
+
+                    <small>${escapeHTML(opinion.verdict || "NO VERDICT YET")}</small>
+                </div>
+            `).join("")}
+
+            <button class="modal-action" onclick="loadPublicOpinions()">
+                BACK TO PUBLIC JURY ↗
+            </button>
+        `;
+
+    } catch (error) {
+        console.error("My opinions error:", error);
+
+        container.innerHTML = `
+            <h3>👤 MY OPINIONS</h3>
+            <p>Couldn't load your opinions. Please try again.</p>
+        `;
+    }
+}
+
+// FLOATING COURT ACTIVITY NOTIFICATIONS
+
+let courtActivityTimer = null;
+let courtActivityQueue = [];
+let courtActivityShowing = false;
+let lastCourtActivityId = null;
+let courtActivityInitialized = false;
+
+async function checkCourtActivity() {
+    const host = document.getElementById("courtToastHost");
+    if (!host) return;
+
+    try {
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/court_activity?select=id,activity_type,opinion_text,created_at&order=created_at.desc&limit=10`,
+            {
+                method: "GET",
+                headers: supabaseHeaders()
+            }
+        );
+
+        if (!response.ok) throw new Error(await response.text());
+
+        const activities = await response.json();
+
+        if (!activities.length) return;
+
+        // First check establishes the latest activity as our starting point.
+        if (!courtActivityInitialized) {
+            lastCourtActivityId = activities[0].id;
+            courtActivityInitialized = true;
+            return;
+        }
+
+        const newActivities = [];
+
+        for (const activity of activities) {
+            if (String(activity.id) === String(lastCourtActivityId)) {
+                break;
+            }
+
+            newActivities.push(activity);
+        }
+
+        lastCourtActivityId = activities[0].id;
+
+        // Display older unseen activities first.
+        newActivities.reverse().forEach(activity => {
+            courtActivityQueue.push(activity);
+        });
+
+        showNextCourtNotification();
+
+    } catch (error) {
+        console.error("Court activity check failed:", error);
+    }
+}
+
+function showNextCourtNotification() {
+    const host = document.getElementById("courtToastHost");
+
+    if (!host || courtActivityShowing || !courtActivityQueue.length) {
+        return;
+    }
+
+    const activity = courtActivityQueue.shift();
+
+    const messages = {
+        new_opinion: "⚖️ A new opinion entered the courtroom!",
+        agree: "🟢 Someone agreed with an opinion!",
+        disagree: "🔴 Someone disagreed with an opinion!"
+    };
+
+    const message = messages[activity.activity_type] ||
+        "⚡ New community activity!";
+
+    const toast = document.createElement("div");
+    toast.className = "court-toast";
+
+    const heading = document.createElement("strong");
+    heading.textContent = message;
+
+    const preview = document.createElement("p");
+    preview.textContent = activity.opinion_text
+        ? `"${activity.opinion_text}"`
+        : "The internet is making its voice heard.";
+
+    const close = document.createElement("button");
+    close.className = "court-toast-close";
+    close.type = "button";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Dismiss notification");
+
+    toast.append(heading, preview, close);
+    host.appendChild(toast);
+
+    courtActivityShowing = true;
+
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
+
+    let dismissed = false;
+
+    function dismissToast() {
+        if (dismissed) return;
+        dismissed = true;
+
+        clearTimeout(autoDismiss);
+
+        toast.classList.remove("show");
+
+        setTimeout(() => {
+            toast.remove();
+            courtActivityShowing = false;
+            showNextCourtNotification();
+        }, 350);
+    }
+
+    close.addEventListener("click", dismissToast);
+
+    const autoDismiss = setTimeout(dismissToast, 6000);
+}
+
+function startCourtActivityPolling() {
+    if (courtActivityTimer) {
+        clearInterval(courtActivityTimer);
+    }
+
+    courtActivityInitialized = false;
+    courtActivityQueue = [];
+    courtActivityShowing = false;
+
+    checkCourtActivity();
+
+    courtActivityTimer = setInterval(() => {
+        checkCourtActivity();
+    }, 15000);
 }
 
 
