@@ -19,7 +19,7 @@
 <nav class="navbar">
 &#x20;   <a href="#" class="logo">INTERNET<span>CHAOS.</span></a>
 
-```
+
 <div class="nav-links">
     <a href="#home">Home</a>
     <a href="#games">Explore</a>
@@ -28,14 +28,14 @@
 
 <a href="#games" class="nav-button">ENTER THE CHAOS ↗</a>
 <button class="menu-toggle" id="menuToggle">☰</button>
-```
+
 
 </nav>
 
 <header class="hero" id="home">
 &#x20;   <div class="hero-glow"></div>
 
-```
+
 <div class="hero-content">
     <div class="eyebrow">
         <span class="live-dot"></span>
@@ -68,7 +68,7 @@
     <div class="floating-tag tag-one">NO CONTEXT NEEDED</div>
     <div class="floating-tag tag-two">PROCEED WITH CAUTION ⚠</div>
 </div>
-```
+
 
 </header>
 
@@ -150,7 +150,7 @@
     </article>
 
 </div>
-```
+
 
 </section>
 
@@ -160,18 +160,20 @@
 &#x20;       <h2>THE DAILY <span class="gradient-text">CHAOS.</span></h2>
 &#x20;       <p>A new ridiculous question to challenge your brain every day.</p>
 
-```
+
     <div class="daily-box">
-        <span>⚡ TODAY'S CHALLENGE</span>
-        <h3 id="dailyQuestion">Would you rather have your search history displayed publicly or have your thoughts read aloud for 24 hours?</h3>
-        <div class="daily-options">
-            <button onclick="answerDaily('search')">SEARCH HISTORY 💀</button>
-            <button onclick="answerDaily('thoughts')">READ MY MIND 😭</button>
-        </div>
-        <p id="dailyResult" class="daily-result"></p>
+    <span>⚡ TODAY'S CHALLENGE</span>
+
+    <h3 id="dailyQuestion"></h3>
+
+    <div class="daily-options">
+        <button id="dailyOptionA" onclick="answerDaily(0)"></button>
+        <button id="dailyOptionB" onclick="answerDaily(1)"></button>
     </div>
+
+    <p id="dailyResult" class="daily-result"></p>
 </div>
-```
+
 
 </section>
 
@@ -186,6 +188,7 @@
 &#x20;   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 
 </body>

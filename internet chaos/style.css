@@ -550,3 +550,830 @@ footer p, footer > a:last-child { color: var(--muted); font-size: 11px; }
         min-height: 350px;
     }
 }
+
+/* LIVE JURY PULSING INDICATOR */
+
+@keyframes livePulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(57, 255, 136, 0.8);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow: 0 0 12px 5px rgba(57, 255, 136, 0.35);
+        transform: scale(1.25);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(57, 255, 136, 0);
+        transform: scale(1);
+    }
+}
+
+.live-jury-dot {
+    animation: livePulse 1.5s infinite ease-in-out;
+}
+
+/* STYLISH COURT VOTING BUTTONS */
+
+.court-vote-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.court-vote-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 16px 12px;
+    border-radius: 12px;
+    background: #17191d;
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    border: 1px solid #ffffff20;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.court-vote-btn strong {
+    font-size: 13px;
+    opacity: .8;
+}
+
+.court-agree {
+    border-color: #39ff8870;
+    color: #39ff88;
+}
+
+.court-agree:hover {
+    background: #39ff8818;
+    border-color: #39ff88;
+    box-shadow: 0 0 18px #39ff8840;
+    transform: translateY(-3px);
+}
+
+.court-disagree {
+    border-color: #ff456770;
+    color: #ff4567;
+}
+
+.court-disagree:hover {
+    background: #ff456718;
+    border-color: #ff4567;
+    box-shadow: 0 0 18px #ff456740;
+    transform: translateY(-3px);
+}
+
+.court-vote-btn:active {
+    transform: scale(.96);
+}
+
+.court-vote-btn:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+@media (max-width: 500px) {
+    .court-vote-actions {
+        gap: 8px;
+    }
+
+    .court-vote-btn {
+        padding: 14px 8px;
+        font-size: 12px;
+        gap: 5px;
+    }
+}
+
+/* COURT FILTER BUTTONS */
+
+.court-sort-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.court-sort-btn {
+    flex: 1 1 150px;
+    min-height: 54px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #1c1b27;
+    color: #d8d8e2;
+    border: 1px solid #ffffff20;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.court-sort-btn:hover {
+    transform: translateY(-3px);
+}
+
+.court-trending:hover,
+.court-trending.active {
+    color: #ffad42;
+    border-color: #ff8c32;
+    background: #ff8c3215;
+    box-shadow: 0 0 18px #ff8c3230;
+}
+
+.court-newest:hover,
+.court-newest.active {
+    color: #54c8ff;
+    border-color: #54c8ff;
+    background: #54c8ff15;
+    box-shadow: 0 0 18px #54c8ff30;
+}
+
+.court-controversial:hover,
+.court-controversial.active {
+    color: #e58aff;
+    border-color: #d76aff;
+    background: #d76aff15;
+    box-shadow: 0 0 18px #d76aff30;
+}
+
+@media (max-width: 500px) {
+    .court-sort-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* =================================
+   THE IMPOSTOR — CYBERPUNK UI
+================================= */
+
+.modal-content:has(.game-input) {
+    max-width: 620px;
+    padding: 38px;
+    background:
+        radial-gradient(circle at 90% 5%, #a855f720, transparent 35%),
+        linear-gradient(145deg, #171521, #0c0c12);
+    border: 1px solid #a855f766;
+    box-shadow:
+        0 0 35px #a855f71c,
+        inset 0 0 25px #ffffff05;
+}
+
+.modal-content:has(.game-input) #modalBody h2 {
+    font-size: clamp(30px, 5vw, 42px);
+    letter-spacing: -1.5px;
+    margin: 14px 0;
+}
+
+.modal-content:has(.game-input) .section-label {
+    color: #b5ff4a;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+}
+
+.modal-content:has(.game-input) .result-box {
+    background: linear-gradient(135deg, #a855f718, #b5ff4a09);
+    border: 1px solid #a855f733;
+    border-radius: 15px;
+    padding: 22px;
+    margin: 24px 0;
+}
+
+.modal-content:has(.game-input) .result-box h3 {
+    color: #b5ff4a;
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.modal-content:has(.game-input) .result-box p {
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.game-input {
+    display: block;
+    width: 100%;
+    min-height: 55px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    background: #0c0c13;
+    border: 1px solid #ffffff20;
+    border-radius: 11px;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .25s ease;
+}
+
+.game-input::placeholder {
+    color: #777789;
+}
+
+.game-input:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 18px #a855f733;
+}
+
+.modal-content:has(.game-input) .modal-action,
+.modal-content:has(.game-input) .modal-option {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 12px;
+    border-radius: 11px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: .25s ease;
+}
+
+.modal-content:has(.game-input) .modal-action {
+    background: #b5ff4a;
+    color: #09090d;
+    box-shadow: 0 0 18px #b5ff4a20;
+}
+
+.modal-content:has(.game-input) .modal-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 28px #b5ff4a55;
+}
+
+.modal-content:has(.game-input) .modal-option {
+    background: #a855f711;
+    border: 1px solid #a855f766;
+    color: #d9a8ff;
+}
+
+.modal-content:has(.game-input) .modal-option:hover {
+    background: #a855f725;
+    border-color: #a855f7;
+    box-shadow: 0 0 20px #a855f733;
+}
+
+.modal-content:has(.game-input) button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* GAME ROOM INTERFACE */
+
+#impostorRoomContent {
+    margin-top: 22px;
+}
+
+#impostorRoomContent h3 {
+    color: #b5ff4a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    letter-spacing: .5px;
+    margin: 22px 0 12px;
+}
+
+#impostorRoomContent .result-box {
+    background: #a855f710;
+    border: 1px solid #a855f733;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+#impostorRoomContent .game-input {
+    margin-top: 18px;
+}
+
+#impostorRoomContent .modal-option,
+#impostorRoomContent .modal-action {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 800;
+}
+
+#impostorChat {
+    border: 1px solid #ffffff15;
+    background: #09090d !important;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+#impostorChat p {
+    padding: 9px 0;
+    border-bottom: 1px solid #ffffff10;
+    font-size: 13px;
+}
+
+#impostorChat strong {
+    color: #b5ff4a;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .modal {
+        padding: 10px;
+    }
+
+    .modal-content:has(.game-input) {
+        padding: 25px 19px;
+        max-height: 90vh;
+    }
+
+    .modal-content:has(.game-input) .result-box {
+        padding: 17px;
+    }
+
+    .game-input {
+        min-height: 52px;
+    }
+}
+
+/* =====================================
+   IMPOSTOR — MULTIPLAYER ROOM STYLING
+===================================== */
+
+/* ROOM CODE / LOBBY */
+
+.modal-content:has(#impostorRoomContent) {
+    max-width: 650px;
+    background:
+        radial-gradient(circle at top right, #a855f722, transparent 38%),
+        linear-gradient(145deg, #171521, #09090e);
+    border: 1px solid #a855f766;
+    box-shadow: 0 0 40px #a855f71c;
+}
+
+.modal-content:has(#impostorRoomContent) #modalBody h2 {
+    font-size: 34px;
+    letter-spacing: -1px;
+}
+
+.modal-content:has(#impostorRoomContent) > .result-box {
+    background: linear-gradient(135deg, #a855f718, #b5ff4a0a);
+    border: 1px solid #a855f744;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+}
+
+.modal-content:has(#impostorRoomContent) > .result-box h2 {
+    color: #b5ff4a;
+    font-size: 38px;
+    letter-spacing: 7px;
+    margin: 18px 0;
+}
+
+/* PLAYER LIST */
+
+#impostorRoomContent > .result-box {
+    display: grid;
+    gap: 10px;
+    padding: 15px;
+    background: #0b0b12;
+    border: 1px solid #ffffff12;
+    border-radius: 15px;
+}
+
+#impostorRoomContent > .result-box p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 14px 16px;
+    background: #a855f710;
+    border: 1px solid #a855f729;
+    border-radius: 10px;
+    color: #f1efff;
+    font-size: 14px;
+}
+
+#impostorRoomContent > .result-box p:first-child {
+    border-left: 3px solid #b5ff4a;
+}
+
+/* ROOM HEADINGS */
+
+#impostorRoomContent h3 {
+    color: #b5ff4a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    margin: 28px 0 14px;
+}
+
+/* SECRET WORD REVEAL */
+
+#impostorRoomContent > .result-box h2 {
+    color: #b5ff4a;
+    font-size: clamp(28px, 6vw, 42px);
+    text-align: center;
+    letter-spacing: 1px;
+    margin: 20px 0;
+    text-shadow: 0 0 20px #b5ff4a55;
+}
+
+/* CHAT */
+
+#impostorChat {
+    background: #09090e !important;
+    border: 1px solid #a855f744 !important;
+    border-radius: 14px !important;
+    padding: 15px !important;
+}
+
+#impostorChat p {
+    padding: 11px 8px;
+    margin: 0;
+    border-bottom: 1px solid #ffffff10;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#impostorChat strong {
+    color: #b5ff4a;
+}
+
+/* VOTING */
+
+#impostorRoomContent .modal-option {
+    background: #a855f711;
+    border: 1px solid #a855f755;
+    border-radius: 11px;
+    padding: 17px;
+    margin-top: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    transition: .25s ease;
+}
+
+#impostorRoomContent .modal-option:hover {
+    background: #a855f728;
+    border-color: #b5ff4a;
+    box-shadow: 0 0 18px #a855f733;
+    transform: translateY(-2px);
+}
+
+/* GAME ACTION BUTTONS */
+
+#impostorRoomContent .modal-action {
+    width: 100%;
+    min-height: 54px;
+    border-radius: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: .25s ease;
+}
+
+#impostorRoomContent .modal-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px #b5ff4a55;
+}
+
+/* MOBILE */
+
+@media(max-width: 600px) {
+    .modal-content:has(#impostorRoomContent) {
+        padding: 25px 18px;
+        max-height: 90vh;
+    }
+
+    .modal-content:has(#impostorRoomContent) > .result-box {
+        padding: 16px;
+    }
+
+    #impostorRoomContent > .result-box p {
+        padding: 12px;
+        font-size: 12px;
+    }
+}
+
+/* IMPOSTOR CHAT REDESIGN */
+
+.impostor-chat {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 14px;
+    margin: 12px 0 18px;
+    background: #eee8fa;
+    border: 1px solid #d9c8f3;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.chat-message {
+    max-width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.other-message {
+    align-self: flex-start;
+}
+
+.my-message {
+    align-self: flex-end;
+}
+
+.chat-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 5px;
+}
+
+.chat-message-meta strong {
+    color: #8050bd;
+    font-size: 12px;
+}
+
+.chat-message-meta small {
+    color: #998ba9;
+    font-size: 10px;
+}
+
+.chat-bubble {
+    padding: 11px 15px;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #35254a;
+    border: 1px solid #e5daf5;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.my-message .chat-bubble {
+    background: #8050bd;
+    color: #ffffff;
+    border-color: #8050bd;
+    border-bottom-right-radius: 4px;
+}
+/* =========================================
+   INTERNET CHAOS — MOBILE OPTIMISATION
+========================================= */
+
+@media (max-width: 600px) {
+
+    /* Prevent accidental horizontal scrolling */
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .nav-links {
+        z-index: 30;
+    }
+
+    /* Hero section */
+    .hero {
+        min-height: auto;
+        padding: 85px 7% 70px;
+    }
+
+    .hero h1 {
+        font-size: clamp(48px, 13vw, 64px);
+        letter-spacing: -2.5px;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-content > p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-actions a {
+        justify-content: center;
+        min-height: 50px;
+    }
+
+    .hero-stats {
+        gap: 18px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .hero-decoration {
+        pointer-events: none;
+    }
+
+    /* Game cards */
+    .games-section,
+    .daily-section {
+        padding: 65px 6%;
+    }
+
+    .game-card {
+        min-height: 250px;
+        padding: 23px;
+    }
+
+    .game-card h3 {
+        font-size: 23px;
+    }
+
+    /* Daily challenge */
+    .daily-box {
+        padding: 20px;
+    }
+
+    .daily-box h3 {
+        font-size: 19px;
+        line-height: 1.5;
+    }
+
+    .daily-options {
+        flex-direction: column;
+    }
+
+    .daily-options button {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    /* Modal and quiz windows */
+    .modal {
+        padding: 8px;
+        align-items: center;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: 92dvh;
+        padding: 25px 18px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #modalBody h2 {
+        font-size: clamp(24px, 7vw, 32px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    #modalBody h3 {
+        font-size: 18px;
+        line-height: 1.5;
+    }
+
+    .modal-option {
+        min-height: 52px;
+        padding: 15px;
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .modal-action {
+        min-height: 50px;
+        width: 100%;
+    }
+
+    /* Result cards */
+    .share-card {
+        width: 100%;
+        padding: 17px;
+        min-height: 340px;
+    }
+
+    .share-card-top,
+    .share-card-bottom {
+        flex-wrap: wrap;
+        font-size: 8px;
+    }
+
+    .share-score {
+        font-size: 55px;
+    }
+
+    /* Unpopular Opinion Court */
+    .court-vote-actions {
+        flex-direction: row;
+    }
+
+    .court-sort-controls {
+        gap: 8px;
+    }
+
+    .court-sort-btn {
+        flex: 1 1 100%;
+        min-height: 48px;
+    }
+
+    /* Impostor multiplayer */
+    .modal-content:has(#impostorRoomContent) {
+        padding: 22px 15px;
+        max-height: 94dvh;
+    }
+
+    .modal-content:has(#impostorRoomContent) #modalBody h2 {
+        font-size: 27px;
+    }
+
+    #impostorRoomContent {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    #impostorRoomContent .result-box {
+        padding: 14px;
+    }
+
+    #impostorRoomContent .modal-option,
+    #impostorRoomContent .modal-action {
+        min-height: 50px;
+        font-size: 12px;
+        padding: 13px 10px;
+    }
+
+    #impostorChat {
+        max-height: 230px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    /* Footer */
+    footer {
+        padding: 30px 6%;
+        gap: 15px;
+    }
+}
+
+/* Smaller phones */
+@media (max-width: 380px) {
+
+    .hero h1 {
+        font-size: 46px;
+    }
+
+    .hero-stats {
+        gap: 12px;
+    }
+
+    .hero-stats strong {
+        font-size: 17px;
+    }
+
+    .modal-content {
+        padding: 22px 14px;
+    }
+
+    .share-card {
+        padding: 14px;
+    }
+}
+
+/* Better touch interaction */
+@media (hover: none) {
+
+    .game-card:hover,
+    .primary-button:hover,
+    .modal-action:hover,
+    #impostorRoomContent .modal-option:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    button,
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+.other-message .chat-bubble {
+    border-bottom-left-radius: 4px;
+}
+
+.chat-empty {
+    text-align: center;
+    padding: 15px 5px;
+    color: #998ba9 !important;
+    font-size: 13px;
+    font-style: italic;
+}
+
